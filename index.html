@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,74 +8,163 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111318;color:#fff;font-family:Arial,sans-serif}
-header{background:#1b1e26;padding:18px;font-size:25px;font-weight:bold;color:#ff4545}
-main{max-width:900px;margin:20px auto;padding:15px}
-.panel{background:#1b1e26;border:1px solid #303542;border-radius:12px;padding:18px;margin-bottom:15px}
-input,button{padding:12px;border-radius:7px;border:1px solid #3b414e;margin:5px 0;font-size:15px}
-input{background:#111318;color:white;width:100%}
-button{background:#e83c3c;color:white;border:0;cursor:pointer;font-weight:bold}
-button:hover{background:#bd2929}
-.secondary{background:#303542}
-.hidden{display:none}
-.item{background:#242833;padding:12px;border-radius:8px;margin:8px 0}
-#chatLog{height:250px;overflow:auto;background:#111318;padding:10px;border-radius:8px}
-.message{padding:8px;margin:5px;background:#303542;border-radius:8px}
-small{color:#aaa}
+body{margin:0;background:#111318;color:#f4f4f5;font-family:Arial,sans-serif}
+header{background:#1b1e26;padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #303542}
+.logo{font-size:23px;font-weight:bold;color:#ff4545}
+nav{display:flex;gap:7px;flex-wrap:wrap;padding:12px;background:#1b1e26}
+button{background:#292e39;color:white;border:1px solid #414958;padding:10px 13px;border-radius:8px;cursor:pointer}
+button:hover,.active{background:#e33c45}
+main{padding:18px;max-width:1000px;margin:auto}
+.panel{background:#1b1e26;padding:18px;border:1px solid #303542;border-radius:12px;margin:12px 0}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#111318;color:white;border:1px solid #414958;border-radius:7px}
+textarea{min-height:75px}
+.page{display:none}
+.page.show{display:block}
+.small{color:#aaa;font-size:13px}
+.game{display:inline-block;width:180px;margin:7px;vertical-align:top}
+.game img{width:100%;height:100px;object-fit:cover;border-radius:8px}
+#status{color:#ff7777}
+#messages{height:250px;overflow:auto;background:#111318;padding:10px;border-radius:8px}
+.msg{padding:8px;margin:6px 0;background:#292e39;border-radius:8px}
 </style>
 </head>
 <body>
-<header>🟥 BLOCKWORLD</header>
-<main>
 
-<section id="auth" class="panel">
-<h2>Welcome to Blockworld</h2>
-<div id="signup">
-<h3>Create account</h3>
-<input id="newName" placeholder="Username">
-<input id="newEmail" type="email" placeholder="Email">
-<input id="newPass" type="password" placeholder="Password">
-<button onclick="signUp()">Create account</button>
+<header>
+<div class="logo">BLOCKWORLD</div>
+<div id="accountStatus">Not logged in</div>
+</header>
+
+<nav>
+<button onclick="showPage('home')">🏠 Home</button>
+<button onclick="showPage('games')">🎮 Games</button>
+<button onclick="showPage('avatar')">👤 Avatar</button>
+<button onclick="showPage('friends')">👥 Friends</button>
+<button onclick="showPage('messages')">💬 Messages</button>
+<button onclick="showPage('profile')">Profile</button>
+<button onclick="showPage('create')">＋ Create</button>
+<button onclick="showPage('settings')">⚙️ Settings</button>
+</nav>
+
+<main>
+<p id="status">Welcome to Blockworld.</p>
+
+<section id="home" class="page show">
+<div class="panel">
+<h1>Welcome to Blockworld!</h1>
+<p>Play, create, customize your avatar and connect with friends.</p>
+<button onclick="showPage('games')">Explore Games</button>
 </div>
-<hr>
-<div>
-<h3>Log in</h3>
-<input id="loginEmail" type="email" placeholder="Email">
-<input id="loginPass" type="password" placeholder="Password">
-<button onclick="signIn()">Log in</button>
+<div class="panel">
+<h2>Your account</h2>
+<p id="homeUser">Sign in to get started.</p>
 </div>
-<p id="authStatus"></p>
 </section>
 
-<section id="app" class="hidden">
+<section id="auth" class="page">
 <div class="panel">
-<h2>Welcome, <span id="myName"></span>!</h2>
-<button class="secondary" onclick="signOut()">Log out</button>
+<h2>Sign in</h2>
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">Log in</button>
 </div>
-
 <div class="panel">
-<h3>🔎 Find players</h3>
-<input id="searchName" placeholder="Search username">
+<h2>Create account</h2>
+<input id="signupName" placeholder="Username">
+<input id="signupEmail" type="email" placeholder="Email">
+<input id="signupPassword" type="password" placeholder="Password">
+<button onclick="signup()">Create account</button>
+<p class="small">You may need to confirm your email before logging in.</p>
+</div>
+</section>
+
+<section id="games" class="page">
+<h1>🎮 Games</h1>
+<div class="panel">
+<h3>Discover games</h3>
+<p>Game cards will appear here. These are sample cards, not playable games yet.</p>
+<div class="game panel">
+<h3>Coming soon</h3>
+<p>New games are being prepared.</p>
+</div>
+<div class="game panel">
+<h3>Coming soon</h3>
+<p>More experiences soon.</p>
+</div>
+</div>
+</section>
+
+<section id="avatar" class="page">
+<h1>👤 Avatar customization</h1>
+<div class="panel">
+<h3>Your avatar</h3>
+<div id="avatarPreview" style="font-size:75px">🙂</div>
+<label>Choose an avatar</label>
+<select id="avatarChoice" onchange="previewAvatar()">
+<option value="🙂">🙂 Classic</option>
+<option value="😎">😎 Cool</option>
+<option value="🤖">🤖 Robot</option>
+<option value="👾">👾 Pixel</option>
+<option value="🐱">🐱 Cat</option>
+<option value="🦊">🦊 Fox</option>
+</select>
+<button onclick="saveAvatar()">Save avatar</button>
+</div>
+</section>
+
+<section id="friends" class="page">
+<h1>👥 Friends</h1>
+<div class="panel">
+<h3>Find players</h3>
+<input id="searchUsername" placeholder="Search username">
 <button onclick="searchPlayers()">Search</button>
 <div id="searchResults"></div>
 </div>
-
 <div class="panel">
-<h3>👥 Friend requests</h3>
-<div id="requests"></div>
+<h3>Friend requests</h3>
+<div id="requests">Log in to see requests.</div>
 </div>
-
 <div class="panel">
-<h3>🧑‍🤝‍🧑 Friends</h3>
-<div id="friends"></div>
+<h3>Your friends</h3>
+<div id="friendList">Log in to see friends.</div>
 </div>
+</section>
 
+<section id="messages" class="page">
+<h1>💬 Private messages</h1>
 <div class="panel">
-<h3>💬 Messages</h3>
-<p id="chatWith">Choose a friend to chat with.</p>
-<div id="chatLog"></div>
-<input id="messageText" placeholder="Write a message">
-<button onclick="sendMessage()">Send</button>
+<h3>Choose a friend</h3>
+<select id="messageFriend" onchange="loadMessages()">
+<option value="">Select a friend</option>
+</select>
+<div id="messages"></div>
+<textarea id="messageText" placeholder="Write a message..."></textarea>
+<button onclick="sendMessage()">Send message</button>
+</div>
+</section>
+
+<section id="profile" class="page">
+<h1>Profile</h1>
+<div class="panel">
+<div id="profileAvatar" style="font-size:60px">🙂</div>
+<h2 id="profileName">Guest</h2>
+<p>Your Blockworld profile.</p>
+</div>
+</section>
+
+<section id="create" class="page">
+<h1>＋ Create</h1>
+<div class="panel">
+<h3>Create your own game</h3>
+<p>Game creation tools are coming soon.</p>
+</div>
+</section>
+
+<section id="settings" class="page">
+<h1>⚙️ Settings</h1>
+<div class="panel">
+<p id="settingsEmail">Not logged in.</p>
+<button onclick="logout()">Log out</button>
 </div>
 </section>
 </main>
@@ -82,266 +172,224 @@ small{color:#aaa}
 <script>
 const SUPABASE_URL = "https://brdifwsomaylsjojupuu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_W7iDDnLSV6jV7cCS71sRJg_9Gs26xEv";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser = null;
-let currentProfile = null;
-let selectedFriend = null;
-let realtimeChannel = null;
+let currentUser=null;
+let activeChannel=null;
 
-function status(message){
- document.getElementById("authStatus").textContent = message;
+function say(text){
+ document.getElementById("status").textContent=text;
 }
-
-async function signUp(){
- const username = document.getElementById("newName").value.trim();
- const email = document.getElementById("newEmail").value.trim();
- const password = document.getElementById("newPass").value;
-
- if(!username || !email || !password){
-  status("Enter a username, email, and password.");
-  return;
- }
-
- const {data,error} = await db.auth.signUp({
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ if(id==="friends")loadFriends();
+ if(id==="profile")loadProfile();
+ if(id==="settings")loadSettings();
+ if(id==="messages")loadFriends();
+}
+function previewAvatar(){
+ document.getElementById("avatarPreview").textContent=
+ document.getElementById("avatarChoice").value;
+}
+async function signup(){
+ const username=document.getElementById("signupName").value.trim();
+ const email=document.getElementById("signupEmail").value.trim();
+ const password=document.getElementById("signupPassword").value;
+ if(!username||!email||password.length<6)return say("Enter a username, email and password (at least 6 characters).");
+ const {data,error}=await db.auth.signUp({
   email,password,
-  options:{data:{username}}
+  options:{data:{username},emailRedirectTo:"https://hahaconow.github.io/blockworld/"}
  });
-
- if(error){status(error.message);return;}
-
- if(data.session){
-  await enterApp(data.user);
- }else{
-  status("Account created. Check your email to confirm, then log in.");
+ if(error)return say(error.message);
+ if(data.user && data.session)await createProfile(username);
+ say("Account created. Check your email if confirmation is required.");
+}
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error)return say(error.message);
+ currentUser=data.user;
+ await ensureProfile();
+ say("Logged in!");
+ updateAccount();
+ showPage("home");
+}
+async function createProfile(username){
+ if(!currentUser)return;
+ const {error}=await db.from("profiles").upsert({
+  id:currentUser.id,username
+ });
+ if(error)say(error.message);
+}
+async function ensureProfile(){
+ const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(!data){
+  await createProfile(currentUser.user_metadata?.username||currentUser.email.split("@")[0]);
  }
 }
-
-async function signIn(){
- const email = document.getElementById("loginEmail").value.trim();
- const password = document.getElementById("loginPass").value;
-
- const {data,error} = await db.auth.signInWithPassword({email,password});
- if(error){status(error.message);return;}
- await enterApp(data.user);
-}
-
-async function signOut(){
+async function logout(){
+ if(activeChannel)await db.removeChannel(activeChannel);
  await db.auth.signOut();
- currentUser = null;
- currentProfile = null;
- selectedFriend = null;
- document.getElementById("app").classList.add("hidden");
- document.getElementById("auth").classList.remove("hidden");
+ currentUser=null;
+ updateAccount();
+ say("Logged out.");
+ showPage("auth");
 }
-
-async function enterApp(user){
- currentUser = user;
- const username = user.user_metadata?.username || user.email.split("@")[0];
-
- let {data:profile,error} = await db.from("profiles")
-  .select("*").eq("id",user.id).maybeSingle();
-
- if(error){status(error.message);return;}
-
- if(!profile){
-  const result = await db.from("profiles").insert({
-   id:user.id,username
-  }).select().single();
-
-  if(result.error){status(result.error.message);return;}
-  profile = result.data;
+function updateAccount(){
+ document.getElementById("accountStatus").textContent=
+ currentUser?currentUser.email:"Not logged in";
+ document.getElementById("homeUser").textContent=
+ currentUser?currentUser.email:"Sign in to get started.";
+}
+async function loadProfile(){
+ if(!currentUser)return;
+ const {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+ if(data){
+  document.getElementById("profileName").textContent=data.username;
+  document.getElementById("profileAvatar").textContent=data.avatar_url||"🙂";
+  document.getElementById("avatarChoice").value=data.avatar_url||"🙂";
+  previewAvatar();
  }
-
- currentProfile = profile;
- document.getElementById("myName").textContent = profile.username;
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
-
- await loadRequests();
- await loadFriends();
- startRealtime();
 }
-
+async function saveAvatar(){
+ if(!currentUser)return say("Log in first.");
+ const avatar=document.getElementById("avatarChoice").value;
+ const {error}=await db.from("profiles").update({avatar_url:avatar}).eq("id",currentUser.id);
+ if(error)return say(error.message);
+ say("Avatar saved!");
+ loadProfile();
+}
+async function loadSettings(){
+ document.getElementById("settingsEmail").textContent=
+ currentUser?currentUser.email:"Not logged in.";
+}
 async function searchPlayers(){
- const term = document.getElementById("searchName").value.trim();
- const box = document.getElementById("searchResults");
- box.innerHTML = "";
-
- if(!term){box.textContent = "Enter a username.";return;}
-
- const {data,error} = await db.from("profiles")
-  .select("id,username")
-  .ilike("username","%" + term + "%")
-  .neq("id",currentUser.id)
-  .limit(20);
-
- if(error){box.textContent = error.message;return;}
- if(!data.length){box.textContent = "No players found.";return;}
-
- data.forEach(player=>{
-  const div = document.createElement("div");
-  div.className = "item";
-  const name = document.createElement("span");
-  name.textContent = player.username + " ";
-  const btn = document.createElement("button");
-  btn.textContent = "Add friend";
-  btn.onclick = ()=>sendRequest(player.id);
+ if(!currentUser)return say("Log in first.");
+ const term=document.getElementById("searchUsername").value.trim();
+ if(!term)return;
+ const {data,error}=await db.from("profiles").select("id,username")
+ .ilike("username","%"+term+"%").neq("id",currentUser.id).limit(15);
+ if(error)return say(error.message);
+ const area=document.getElementById("searchResults");
+ area.innerHTML="";
+ (data||[]).forEach(p=>{
+  const div=document.createElement("div");
+  div.className="msg";
+  const name=document.createElement("span");
+  name.textContent=p.username+" ";
+  const btn=document.createElement("button");
+  btn.textContent="Add friend";
+  btn.onclick=()=>sendRequest(p.id);
   div.append(name,btn);
-  box.appendChild(div);
+  area.appendChild(div);
  });
+ if(!data?.length)area.textContent="No players found.";
 }
-
-async function sendRequest(receiverId){
- const {error} = await db.rpc("send_friend_request",{
-  p_receiver_id:receiverId
- });
-
- if(error){alert(error.message);return;}
- alert("Friend request sent!");
+async function sendRequest(id){
+ const {error}=await db.rpc("send_friend_request",{p_receiver_id:id});
+ say(error?error.message:"Friend request sent!");
 }
-
-async function loadRequests(){
- const box = document.getElementById("requests");
- box.innerHTML = "";
-
- const {data,error} = await db.from("friend_requests")
-  .select("sender_id")
-  .eq("receiver_id",currentUser.id)
-  .eq("status","pending");
-
- if(error){box.textContent = error.message;return;}
- if(!data.length){box.textContent = "No new requests.";return;}
-
- for(const request of data){
-  const {data:person} = await db.from("profiles")
-   .select("username").eq("id",request.sender_id).maybeSingle();
-
-  const div = document.createElement("div");
-  div.className = "item";
-  div.textContent = (person?.username || "Player") + " ";
-
-  const accept = document.createElement("button");
-  accept.textContent = "Accept";
-  accept.onclick = ()=>acceptRequest(request.sender_id);
-
-  div.appendChild(accept);
-  box.appendChild(div);
- }
-}
-
-async function acceptRequest(senderId){
- const {error} = await db.rpc("accept_friend_request",{
-  p_sender_id:senderId
- });
-
- if(error){alert(error.message);return;}
- await loadRequests();
- await loadFriends();
-}
-
 async function loadFriends(){
- const box = document.getElementById("friends");
- box.innerHTML = "";
-
- const {data,error} = await db.from("friendships")
-  .select("user1,user2")
-  .or("user1.eq." + currentUser.id + ",user2.eq." + currentUser.id);
-
- if(error){box.textContent = error.message;return;}
- if(!data.length){box.textContent = "No friends yet.";return;}
-
- for(const friendship of data){
-  const friendId = friendship.user1 === currentUser.id
-   ? friendship.user2 : friendship.user1;
-
-  const {data:person} = await db.from("profiles")
-   .select("username").eq("id",friendId).maybeSingle();
-
-  const div = document.createElement("div");
-  div.className = "item";
-
-  const name = document.createElement("span");
-  name.textContent = person?.username || "Player";
-
-  const chat = document.createElement("button");
-  chat.textContent = "Message";
-  chat.onclick = ()=>openChat(friendId,person?.username || "Player");
-
-  div.append(name,chat);
-  box.appendChild(div);
+ if(!currentUser)return;
+ const {data:incoming,error}=await db.from("friend_requests")
+ .select("sender_id").eq("receiver_id",currentUser.id).eq("status","pending");
+ if(error)return say(error.message);
+ const requestArea=document.getElementById("requests");
+ requestArea.innerHTML="";
+ for(const r of incoming||[]){
+  const {data:p}=await db.from("profiles").select("username").eq("id",r.sender_id).maybeSingle();
+  const div=document.createElement("div");
+  div.className="msg";
+  div.textContent=(p?.username||"Player")+" ";
+  const btn=document.createElement("button");
+  btn.textContent="Accept";
+  btn.onclick=()=>acceptRequest(r.sender_id);
+  div.appendChild(btn);
+  requestArea.appendChild(div);
  }
+ if(!incoming?.length)requestArea.textContent="No pending requests.";
+ const {data:links,error:e}=await db.from("friendships").select("user1,user2")
+ .or(`user1.eq.${currentUser.id},user2.eq.${currentUser.id}`);
+ if(e)return say(e.message);
+ const ids=(links||[]).map(x=>x.user1===currentUser.id?x.user2:x.user1);
+ const friends=[];
+ for(const id of ids){
+  const {data:p}=await db.from("profiles").select("id,username").eq("id",id).maybeSingle();
+  if(p)friends.push(p);
+ }
+ const list=document.getElementById("friendList");
+ const select=document.getElementById("messageFriend");
+ list.innerHTML="";
+ select.innerHTML='<option value="">Select a friend</option>';
+ friends.forEach(p=>{
+  const div=document.createElement("div");
+  div.className="msg";
+  div.textContent=p.username;
+  list.appendChild(div);
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.username;
+  select.appendChild(option);
+ });
+ if(!friends.length)list.textContent="No friends yet.";
 }
-
-async function openChat(friendId,friendName){
- selectedFriend = friendId;
- document.getElementById("chatWith").textContent = "Chat with " + friendName;
- await loadMessages();
+async function acceptRequest(id){
+ const {error}=await db.rpc("accept_friend_request",{p_sender_id:id});
+ say(error?error.message:"Friend request accepted!");
+ loadFriends();
 }
-
 async function loadMessages(){
- if(!selectedFriend)return;
-
- const {data,error} = await db.from("messages")
-  .select("*")
-  .or(
-   "and(sender_id.eq." + currentUser.id + ",receiver_id.eq." + selectedFriend + ")," +
-   "and(sender_id.eq." + selectedFriend + ",receiver_id.eq." + currentUser.id + ")"
-  )
-  .order("created_at",{ascending:true});
-
- if(error){document.getElementById("chatLog").textContent=error.message;return;}
-
- const box = document.getElementById("chatLog");
- box.innerHTML = "";
-
- data.forEach(msg=>{
-  const div = document.createElement("div");
-  div.className = "message";
-  div.textContent = (msg.sender_id === currentUser.id ? "You: " : "Friend: ") + msg.content;
-  box.appendChild(div);
+ if(!currentUser)return;
+ const friend=document.getElementById("messageFriend").value;
+ if(!friend)return;
+ const {data,error}=await db.from("messages").select("*")
+ .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${friend}),and(sender_id.eq.${friend},receiver_id.eq.${currentUser.id})`)
+ .order("created_at",{ascending:true}).limit(100);
+ if(error)return say(error.message);
+ const area=document.getElementById("messages");
+ area.innerHTML="";
+ (data||[]).forEach(m=>{
+  const div=document.createElement("div");
+  div.className="msg";
+  div.textContent=(m.sender_id===currentUser.id?"You: ":"Friend: ")+m.content;
+  area.appendChild(div);
  });
- box.scrollTop = box.scrollHeight;
-}
-
-async function sendMessage(){
- const input = document.getElementById("messageText");
- const content = input.value.trim();
-
- if(!selectedFriend){alert("Choose a friend first.");return;}
- if(!content)return;
-
- const {error} = await db.from("messages").insert({
-  sender_id:currentUser.id,
-  receiver_id:selectedFriend,
-  content
- });
-
- if(error){alert(error.message);return;}
- input.value = "";
- await loadMessages();
-}
-
-function startRealtime(){
- if(realtimeChannel) db.removeChannel(realtimeChannel);
-
- realtimeChannel = db.channel("blockworld-messages")
-  .on("postgres_changes",{
-   event:"INSERT",schema:"public",table:"messages"
-  },payload=>{
-   const msg = payload.new;
-   if(selectedFriend &&
-    (msg.sender_id === selectedFriend || msg.receiver_id === selectedFriend)){
+ area.scrollTop=area.scrollHeight;
+ if(activeChannel)await db.removeChannel(activeChannel);
+ activeChannel=db.channel("chat-"+friend)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{
+  const m=payload.new;
+  if((m.sender_id===currentUser.id&&m.receiver_id===friend)||
+     (m.sender_id===friend&&m.receiver_id===currentUser.id)){
     loadMessages();
-   }
-  })
-  .subscribe();
+  }
+ }).subscribe();
 }
-
-db.auth.getSession().then(({data})=>{
- if(data.session) enterApp(data.session.user);
+async function sendMessage(){
+ if(!currentUser)return say("Log in first.");
+ const friend=document.getElementById("messageFriend").value;
+ const content=document.getElementById("messageText").value.trim();
+ if(!friend||!content)return say("Choose a friend and write a message.");
+ const {error}=await db.from("messages").insert({
+  sender_id:currentUser.id,receiver_id:friend,content
+ });
+ if(error)return say(error.message);
+ document.getElementById("messageText").value="";
+ loadMessages();
+}
+db.auth.getSession().then(async({data})=>{
+ currentUser=data.session?.user||null;
+ if(currentUser){
+  await ensureProfile();
+  updateAccount();
+  say("Welcome back!");
+ }else{
+  updateAccount();
+  showPage("auth");
+ }
 });
 </script>
 </body>
-  </html>
-  
+</html>
