@@ -2,185 +2,346 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BLOCKWORLD — Play Something New</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLOCKWORLD</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#111318;--panel:#1b1e26;--panel2:#242833;--line:#303542;--text:#f4f5f7;--muted:#a4a9b5;--red:#e43b42;--red2:#bd252d;--green:#4bc58a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,Helvetica,sans-serif}
-button,input{font:inherit}button{cursor:pointer;border:0}
-.hidden{display:none!important}
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 50% 0,#292d39 0,transparent 55%),var(--bg)}
-.auth-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 20px 70px #0008}
-.logo{font-size:27px;font-weight:900;letter-spacing:-1.5px}.logo span{color:var(--red)}
-.auth-card h1{font-size:23px;margin:26px 0 7px}.muted{color:var(--muted);line-height:1.5}.field{display:block;margin:18px 0 0}.field span{display:block;font-size:13px;color:#c7cad2;margin-bottom:8px}
-input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:#11141a;color:white;outline:none}
-input:focus{border-color:var(--red)}
-.primary{background:var(--red);color:white;padding:13px 17px;border-radius:9px;font-weight:700}
-.primary:hover{background:var(--red2)}.full{width:100%;margin-top:22px}
-.error{color:#ff858a;font-size:13px;min-height:18px;margin-top:12px}
-.demo-note{font-size:12px;color:var(--muted);background:#12151b;border-radius:9px;padding:12px;margin-top:18px;line-height:1.6}
-.app{min-height:100vh}.topbar{height:66px;background:#191c23;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:25px;position:sticky;top:0;z-index:5}
-.topbar .logo{font-size:23px}.topnav{display:flex;gap:8px}.navbtn{background:transparent;color:var(--muted);padding:10px 12px;border-radius:8px}.navbtn.active,.navbtn:hover{background:var(--panel2);color:white}
-.user-chip{margin-left:auto;background:var(--panel2);padding:8px 12px;border-radius:20px;font-size:13px}
-.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 66px)}
-.sidebar{border-right:1px solid var(--line);padding:22px 14px;background:#15181e}
-.side-label{font-size:11px;color:#777f8d;text-transform:uppercase;letter-spacing:1.3px;padding:8px 12px}
-.sidebtn{display:flex;width:100%;gap:12px;align-items:center;background:transparent;color:#c2c6cf;padding:12px;border-radius:9px;text-align:left;margin:3px 0}
-.sidebtn:hover,.sidebtn.active{background:#292e39;color:white}.sidebtn .ico{width:22px;text-align:center}
-main{padding:30px;max-width:1250px;width:100%;margin:auto}
-.welcome{background:linear-gradient(115deg,#70252d,#292d3b 72%);border:1px solid #71333b;border-radius:17px;padding:30px;margin-bottom:28px}
-.welcome h1{font-size:30px;margin:0 0 9px}.welcome p{color:#e1cdd0;margin:0}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 15px}.section-head h2{margin:0;font-size:20px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.game{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
-.game-art{height:145px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#31394c,#20242e)}
-.game-info{padding:15px}.game-info h3{margin:0 0 7px}.game-info p{margin:0 0 13px;color:var(--muted);font-size:13px}
-.soon{display:inline-block;background:#3a3031;color:#ff9da1;border:1px solid #694044;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800;letter-spacing:.5px}
-.page-title{font-size:27px;margin:0 0 7px}.page-sub{color:var(--muted);margin:0 0 25px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:17px}
-.panel h3{margin:0 0 8px}.profile-row{display:flex;align-items:center;gap:16px}
-.avatar{width:68px;height:68px;border-radius:15px;background:#353b4b;display:grid;place-items:center;font-size:32px}
-.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.account-value{background:#11141a;border:1px solid var(--line);padding:12px;border-radius:8px;margin-top:7px;overflow-wrap:anywhere}
-.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}.secondary{background:var(--panel2);color:white;padding:11px 15px;border-radius:8px}.secondary:hover{background:#343a48}
-.settings-form{max-width:520px}.settings-form .field{margin-top:17px}.hint{font-size:12px;color:var(--muted);margin-top:7px}
-.notice{border-left:3px solid var(--red);padding:12px 14px;background:#292126;color:#d9c8ca;border-radius:5px;font-size:13px;line-height:1.5}
-.footer{color:#707784;font-size:12px;padding:24px 0 5px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side-label{display:none}.sidebtn{white-space:nowrap;width:auto;margin:0}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:22px}}
-@media(max-width:560px){.topbar{padding:0 14px;gap:12px}.topnav{display:none}.user-chip{font-size:12px}.cards{grid-template-columns:1fr}.welcome{padding:23px}.welcome h1{font-size:25px}main{padding:17px}.account-grid{grid-template-columns:1fr}.auth-card{padding:23px}}
+*{box-sizing:border-box}
+body{margin:0;background:#111318;color:#fff;font-family:Arial,sans-serif}
+header{background:#1b1e26;padding:18px;font-size:25px;font-weight:bold;color:#ff4545}
+main{max-width:900px;margin:20px auto;padding:15px}
+.panel{background:#1b1e26;border:1px solid #303542;border-radius:12px;padding:18px;margin-bottom:15px}
+input,button{padding:12px;border-radius:7px;border:1px solid #3b414e;margin:5px 0;font-size:15px}
+input{background:#111318;color:white;width:100%}
+button{background:#e83c3c;color:white;border:0;cursor:pointer;font-weight:bold}
+button:hover{background:#bd2929}
+.secondary{background:#303542}
+.hidden{display:none}
+.item{background:#242833;padding:12px;border-radius:8px;margin:8px 0}
+#chatLog{height:250px;overflow:auto;background:#111318;padding:10px;border-radius:8px}
+.message{padding:8px;margin:5px;background:#303542;border-radius:8px}
+small{color:#aaa}
 </style>
 </head>
 <body>
-<section id="loginScreen" class="auth-wrap">
-  <div class="auth-card">
-    <div class="logo">BLOCK<span>WORLD</span></div>
-    <h1>Welcome back</h1>
-    <p class="muted">Sign in to enter your gaming world.</p>
-    <form id="loginForm">
-      <label class="field"><span>Username</span><input id="loginUser" autocomplete="username" placeholder="Enter username" required></label>
-      <label class="field"><span>Password</span><input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password" required></label>
-      <button class="primary full" type="submit">Log In</button>
-      <div id="loginError" class="error" role="alert"></div>
-    </form>
-    <div class="demo-note">Your login details are private. They are never displayed on this page. This demo account works only in this browser.</div>
-  </div>
+<header>🟥 BLOCKWORLD</header>
+<main>
+
+<section id="auth" class="panel">
+<h2>Welcome to Blockworld</h2>
+<div id="signup">
+<h3>Create account</h3>
+<input id="newName" placeholder="Username">
+<input id="newEmail" type="email" placeholder="Email">
+<input id="newPass" type="password" placeholder="Password">
+<button onclick="signUp()">Create account</button>
+</div>
+<hr>
+<div>
+<h3>Log in</h3>
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="signIn()">Log in</button>
+</div>
+<p id="authStatus"></p>
 </section>
 
-<div id="app" class="app hidden">
-  <header class="topbar">
-    <div class="logo">BLOCK<span>WORLD</span></div>
-    <nav class="topnav">
-      <button class="navbtn active" data-page="home">Home</button>
-      <button class="navbtn" data-page="games">Games</button>
-      <button class="navbtn" data-page="avatar">Avatar</button>
-      <button class="navbtn" data-page="friends">Friends</button>
-      <button class="navbtn" data-page="profile">Profile</button>
-    </nav>
-    <div class="user-chip">👤 <span id="topUsername">player99</span></div>
-  </header>
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="side-label">Discover</div>
-      <button class="sidebtn active" data-page="home"><span class="ico">⌂</span>Home</button>
-      <button class="sidebtn" data-page="games"><span class="ico">🎮</span>Games</button>
-      <button class="sidebtn" data-page="create"><span class="ico">＋</span>Create</button>
-      <div class="side-label" style="margin-top:18px">Social</div>
-      <button class="sidebtn" data-page="friends"><span class="ico">👥</span>Friends</button>
-      <button class="sidebtn" data-page="messages"><span class="ico">💬</span>Messages</button>
-      <div class="side-label" style="margin-top:18px">Personal</div>
-      <button class="sidebtn" data-page="avatar"><span class="ico">🧍</span>Avatar</button>
-      <button class="sidebtn" data-page="profile"><span class="ico">👤</span>My Profile</button>
-      <button class="sidebtn" data-page="settings"><span class="ico">⚙️</span>Settings</button>
-      <button class="sidebtn" id="logoutBtn"><span class="ico">↪</span>Log Out</button>
-    </aside>
-    <main>
-      <section id="page-home" class="page">
-        <div class="welcome"><h1>Welcome to Blockworld</h1><p>Your next adventure is being built. Check back soon.</p></div>
-        <div class="action-row" style="margin:0 0 25px">
-          <button class="primary" data-page="games">🎮 Explore games</button>
-          <button class="secondary" data-page="avatar">🧍 Customize avatar</button>
-          <button class="secondary" data-page="friends">👥 Friends</button>
-          <button class="secondary" data-page="messages">💬 Messages</button>
-        </div>
-        <div class="section-head"><h2>Featured games</h2><button class="secondary" data-page="games">See all</button></div>
-        <div class="cards">
-          <article class="game"><div class="game-art">🏙️</div><div class="game-info"><h3>City Life</h3><p>Explore a huge city with friends.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🚀</div><div class="game-info"><h3>Space Quest</h3><p>Discover planets and new worlds.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🏰</div><div class="game-info"><h3>Castle Tycoon</h3><p>Build your own kingdom.</p><span class="soon">COMING SOON</span></div></article>
-        </div>
-      </section>
-      <section id="page-games" class="page hidden">
-        <h1 class="page-title">Discover Games</h1><p class="page-sub">New experiences are on the way.</p>
-        <div class="cards">
-          <article class="game"><div class="game-art">🏙️</div><div class="game-info"><h3>City Life</h3><p>Roleplay in a growing city.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🚀</div><div class="game-info"><h3>Space Quest</h3><p>Travel beyond the stars.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🏰</div><div class="game-info"><h3>Castle Tycoon</h3><p>Create a powerful kingdom.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🏎️</div><div class="game-info"><h3>Speed Racers</h3><p>Race across exciting tracks.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🌲</div><div class="game-info"><h3>Wild Woods</h3><p>Explore a mysterious forest.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🧱</div><div class="game-info"><h3>Build It</h3><p>Make something amazing.</p><span class="soon">COMING SOON</span></div></article>
-        </div>
-      </section>
-      <section id="page-profile" class="page hidden">
-        <h1 class="page-title">My Profile</h1><p class="page-sub">Your Blockworld account.</p>
-        <div class="panel profile-row"><div class="avatar">😎</div><div><h2 id="profileUsername" style="margin:0 0 5px">player99</h2><div class="muted">Blockworld member</div></div></div>
-        <div class="panel"><h3>Account information</h3><div class="account-grid"><div><div class="muted">Username</div><div class="account-value" id="profileUserValue">player99</div></div><div><div class="muted">Password</div><div class="account-value">•••••••••• <span class="muted">(hidden)</span></div></div></div><div class="action-row"><button class="primary" data-page="settings">Edit account</button></div></div>
-      </section>
-      <section id="page-avatar" class="page hidden">
-        <h1 class="page-title">Avatar</h1><p class="page-sub">Make a character that represents you in Blockworld.</p>
-        <div class="panel profile-row"><div class="avatar" style="width:100px;height:100px;font-size:54px">🧍</div><div><h2 style="margin:0 0 6px">Your character</h2><p class="muted">Avatar customization is coming soon.</p><span class="soon">COMING SOON</span></div></div>
-        <div class="action-row"><button class="primary" data-page="profile">View profile</button><button class="secondary" data-page="games">Explore games</button></div>
-      </section>
-      <section id="page-friends" class="page hidden">
-        <h1 class="page-title">Friends</h1><p class="page-sub">Find people to play with when Blockworld games launch.</p>
-        <div class="panel"><h3>Friends list</h3><p class="muted">Friend requests and friends lists are not available yet.</p><span class="soon">COMING SOON</span></div>
-        <button class="secondary" data-page="messages">Go to messages</button>
-      </section>
-      <section id="page-messages" class="page hidden">
-        <h1 class="page-title">Messages</h1><p class="page-sub">Your conversations will appear here.</p>
-        <div class="panel"><h3>Inbox</h3><p class="muted">Messaging is coming soon. There are no messages yet.</p><span class="soon">COMING SOON</span></div>
-      </section>
-      <section id="page-create" class="page hidden">
-        <h1 class="page-title">Create</h1><p class="page-sub">Build and share your own Blockworld experiences.</p>
-        <div class="cards">
-          <article class="game"><div class="game-art">🧱</div><div class="game-info"><h3>Build an experience</h3><p>Create your own world and game.</p><span class="soon">COMING SOON</span></div></article>
-          <article class="game"><div class="game-art">🎨</div><div class="game-info"><h3>Design items</h3><p>Make items and styles for players.</p><span class="soon">COMING SOON</span></div></article>
-        </div>
-      </section>
-      <section id="page-settings" class="page hidden">
-        <h1 class="page-title">Settings</h1><p class="page-sub">Manage your Blockworld account.</p>
-        <div class="panel settings-form">
-          <h3>Change username</h3><p class="muted">Your new username will be required the next time you log in.</p>
-          <form id="usernameForm"><label class="field"><span>New username</span><input id="newUsername" minlength="3" maxlength="20" placeholder="Choose a username" required></label><button class="primary" type="submit">Save username</button><div id="userMsg" class="error"></div></form>
-        </div>
-        <div class="panel settings-form">
-          <h3>Change password</h3><p class="muted">Choose a password you have not used elsewhere.</p>
-          <form id="passwordForm"><label class="field"><span>Current password</span><input id="currentPassword" type="password" required></label><label class="field"><span>New password</span><input id="newPassword" type="password" minlength="8" required><div class="hint">Use at least 8 characters.</div></label><label class="field"><span>Confirm new password</span><input id="confirmPassword" type="password" minlength="8" required></label><button class="primary" type="submit">Update password</button><div id="passMsg" class="error"></div></form>
-        </div>
-        <div class="notice">Demo security notice: this prototype stores account details in this browser only. It is not safe for real passwords or public accounts. Do not enter a password you use on another website.</div>
-      </section>
-      <div class="footer">BLOCKWORLD • A gaming platform concept • Social, avatar and creation features are coming soon.</div>
-    </main>
-  </div>
+<section id="app" class="hidden">
+<div class="panel">
+<h2>Welcome, <span id="myName"></span>!</h2>
+<button class="secondary" onclick="signOut()">Log out</button>
 </div>
+
+<div class="panel">
+<h3>🔎 Find players</h3>
+<input id="searchName" placeholder="Search username">
+<button onclick="searchPlayers()">Search</button>
+<div id="searchResults"></div>
+</div>
+
+<div class="panel">
+<h3>👥 Friend requests</h3>
+<div id="requests"></div>
+</div>
+
+<div class="panel">
+<h3>🧑‍🤝‍🧑 Friends</h3>
+<div id="friends"></div>
+</div>
+
+<div class="panel">
+<h3>💬 Messages</h3>
+<p id="chatWith">Choose a friend to chat with.</p>
+<div id="chatLog"></div>
+<input id="messageText" placeholder="Write a message">
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+</main>
+
 <script>
-const DEFAULT_USER='player99', DEFAULT_PASS='PlayDemo99!';
-const getAccount=()=>{try{return JSON.parse(localStorage.getItem('bw_demo_account'))||{username:DEFAULT_USER,password:DEFAULT_PASS}}catch(e){return{username:DEFAULT_USER,password:DEFAULT_PASS}}};
-const saveAccount=a=>localStorage.setItem('bw_demo_account',JSON.stringify(a));
-let account=getAccount();
-const $=id=>document.getElementById(id);
-function showApp(){ $('loginScreen').classList.add('hidden');$('app').classList.remove('hidden');refreshAccount();showPage('home');}
-function showLogin(){ $('app').classList.add('hidden');$('loginScreen').classList.remove('hidden');$('loginUser').value='';$('loginPass').value='';$('loginError').textContent='';}
-function refreshAccount(){account=getAccount();$('topUsername').textContent=account.username;$('profileUsername').textContent=account.username;$('profileUserValue').textContent=account.username;$('newUsername').value=account.username;}
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$('page-'+name).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)showPage(b.dataset.page)});
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();account=getAccount();if($('loginUser').value.trim()===account.username&&$('loginPass').value===account.password){showApp()}else{$('loginError').textContent='Incorrect username or password. Try again.'}});
-$('usernameForm').addEventListener('submit',e=>{e.preventDefault();let name=$('newUsername').value.trim();if(name.length<3){$('userMsg').textContent='Username must be at least 3 characters.';return}account=getAccount();account.username=name;saveAccount(account);$('userMsg').textContent='Username updated. Use it next time you log in.';refreshAccount()});
-$('passwordForm').addEventListener('submit',e=>{e.preventDefault();account=getAccount();let msg=$('passMsg');if($('currentPassword').value!==account.password){msg.textContent='Current password is incorrect.';return}if($('newPassword').value.length<8){msg.textContent='New password must be at least 8 characters.';return}if($('newPassword').value!==$('confirmPassword').value){msg.textContent='The new passwords do not match.';return}account.password=$('newPassword').value;saveAccount(account);msg.textContent='Password updated. Use your new password next time you log in.';$('passwordForm').reset()});
-$('logoutBtn').addEventListener('click',showLogin);
-if(sessionStorage.getItem('bw_logged_in')==='yes')showApp();
-const originalShowApp=showApp;
-showApp=function(){sessionStorage.setItem('bw_logged_in','yes');originalShowApp()};
-const originalShowLogin=showLogin;
-showLogin=function(){sessionStorage.removeItem('bw_logged_in');originalShowLogin()};
+const SUPABASE_URL = "https://brdifwsomaylsjojupuu.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let selectedFriend = null;
+let realtimeChannel = null;
+
+function status(message){
+ document.getElementById("authStatus").textContent = message;
+}
+
+async function signUp(){
+ const username = document.getElementById("newName").value.trim();
+ const email = document.getElementById("newEmail").value.trim();
+ const password = document.getElementById("newPass").value;
+
+ if(!username || !email || !password){
+  status("Enter a username, email, and password.");
+  return;
+ }
+
+ const {data,error} = await db.auth.signUp({
+  email,password,
+  options:{data:{username}}
+ });
+
+ if(error){status(error.message);return;}
+
+ if(data.session){
+  await enterApp(data.user);
+ }else{
+  status("Account created. Check your email to confirm, then log in.");
+ }
+}
+
+async function signIn(){
+ const email = document.getElementById("loginEmail").value.trim();
+ const password = document.getElementById("loginPass").value;
+
+ const {data,error} = await db.auth.signInWithPassword({email,password});
+ if(error){status(error.message);return;}
+ await enterApp(data.user);
+}
+
+async function signOut(){
+ await db.auth.signOut();
+ currentUser = null;
+ currentProfile = null;
+ selectedFriend = null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+}
+
+async function enterApp(user){
+ currentUser = user;
+ const username = user.user_metadata?.username || user.email.split("@")[0];
+
+ let {data:profile,error} = await db.from("profiles")
+  .select("*").eq("id",user.id).maybeSingle();
+
+ if(error){status(error.message);return;}
+
+ if(!profile){
+  const result = await db.from("profiles").insert({
+   id:user.id,username
+  }).select().single();
+
+  if(result.error){status(result.error.message);return;}
+  profile = result.data;
+ }
+
+ currentProfile = profile;
+ document.getElementById("myName").textContent = profile.username;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+
+ await loadRequests();
+ await loadFriends();
+ startRealtime();
+}
+
+async function searchPlayers(){
+ const term = document.getElementById("searchName").value.trim();
+ const box = document.getElementById("searchResults");
+ box.innerHTML = "";
+
+ if(!term){box.textContent = "Enter a username.";return;}
+
+ const {data,error} = await db.from("profiles")
+  .select("id,username")
+  .ilike("username","%" + term + "%")
+  .neq("id",currentUser.id)
+  .limit(20);
+
+ if(error){box.textContent = error.message;return;}
+ if(!data.length){box.textContent = "No players found.";return;}
+
+ data.forEach(player=>{
+  const div = document.createElement("div");
+  div.className = "item";
+  const name = document.createElement("span");
+  name.textContent = player.username + " ";
+  const btn = document.createElement("button");
+  btn.textContent = "Add friend";
+  btn.onclick = ()=>sendRequest(player.id);
+  div.append(name,btn);
+  box.appendChild(div);
+ });
+}
+
+async function sendRequest(receiverId){
+ const {error} = await db.rpc("send_friend_request",{
+  p_receiver_id:receiverId
+ });
+
+ if(error){alert(error.message);return;}
+ alert("Friend request sent!");
+}
+
+async function loadRequests(){
+ const box = document.getElementById("requests");
+ box.innerHTML = "";
+
+ const {data,error} = await db.from("friend_requests")
+  .select("sender_id")
+  .eq("receiver_id",currentUser.id)
+  .eq("status","pending");
+
+ if(error){box.textContent = error.message;return;}
+ if(!data.length){box.textContent = "No new requests.";return;}
+
+ for(const request of data){
+  const {data:person} = await db.from("profiles")
+   .select("username").eq("id",request.sender_id).maybeSingle();
+
+  const div = document.createElement("div");
+  div.className = "item";
+  div.textContent = (person?.username || "Player") + " ";
+
+  const accept = document.createElement("button");
+  accept.textContent = "Accept";
+  accept.onclick = ()=>acceptRequest(request.sender_id);
+
+  div.appendChild(accept);
+  box.appendChild(div);
+ }
+}
+
+async function acceptRequest(senderId){
+ const {error} = await db.rpc("accept_friend_request",{
+  p_sender_id:senderId
+ });
+
+ if(error){alert(error.message);return;}
+ await loadRequests();
+ await loadFriends();
+}
+
+async function loadFriends(){
+ const box = document.getElementById("friends");
+ box.innerHTML = "";
+
+ const {data,error} = await db.from("friendships")
+  .select("user1,user2")
+  .or("user1.eq." + currentUser.id + ",user2.eq." + currentUser.id);
+
+ if(error){box.textContent = error.message;return;}
+ if(!data.length){box.textContent = "No friends yet.";return;}
+
+ for(const friendship of data){
+  const friendId = friendship.user1 === currentUser.id
+   ? friendship.user2 : friendship.user1;
+
+  const {data:person} = await db.from("profiles")
+   .select("username").eq("id",friendId).maybeSingle();
+
+  const div = document.createElement("div");
+  div.className = "item";
+
+  const name = document.createElement("span");
+  name.textContent = person?.username || "Player";
+
+  const chat = document.createElement("button");
+  chat.textContent = "Message";
+  chat.onclick = ()=>openChat(friendId,person?.username || "Player");
+
+  div.append(name,chat);
+  box.appendChild(div);
+ }
+}
+
+async function openChat(friendId,friendName){
+ selectedFriend = friendId;
+ document.getElementById("chatWith").textContent = "Chat with " + friendName;
+ await loadMessages();
+}
+
+async function loadMessages(){
+ if(!selectedFriend)return;
+
+ const {data,error} = await db.from("messages")
+  .select("*")
+  .or(
+   "and(sender_id.eq." + currentUser.id + ",receiver_id.eq." + selectedFriend + ")," +
+   "and(sender_id.eq." + selectedFriend + ",receiver_id.eq." + currentUser.id + ")"
+  )
+  .order("created_at",{ascending:true});
+
+ if(error){document.getElementById("chatLog").textContent=error.message;return;}
+
+ const box = document.getElementById("chatLog");
+ box.innerHTML = "";
+
+ data.forEach(msg=>{
+  const div = document.createElement("div");
+  div.className = "message";
+  div.textContent = (msg.sender_id === currentUser.id ? "You: " : "Friend: ") + msg.content;
+  box.appendChild(div);
+ });
+ box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage(){
+ const input = document.getElementById("messageText");
+ const content = input.value.trim();
+
+ if(!selectedFriend){alert("Choose a friend first.");return;}
+ if(!content)return;
+
+ const {error} = await db.from("messages").insert({
+  sender_id:currentUser.id,
+  receiver_id:selectedFriend,
+  content
+ });
+
+ if(error){alert(error.message);return;}
+ input.value = "";
+ await loadMessages();
+}
+
+function startRealtime(){
+ if(realtimeChannel) db.removeChannel(realtimeChannel);
+
+ realtimeChannel = db.channel("blockworld-messages")
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"messages"
+  },payload=>{
+   const msg = payload.new;
+   if(selectedFriend &&
+    (msg.sender_id === selectedFriend || msg.receiver_id === selectedFriend)){
+    loadMessages();
+   }
+  })
+  .subscribe();
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session) enterApp(data.session.user);
+});
 </script>
 </body>
-</html>
+  </html>
+  
